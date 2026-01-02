@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { useAppDispatch } from '../store/hooks';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { setCredentials, setLoading } from '../store/slices/authSlice';
-import { toast } from 'react-hot-toast'; // or your toast library
+import { toast } from 'react-hot-toast';
 
 function RegistrationPage() {
   const dispatch = useAppDispatch();
+  const { loading } = useAppSelector((state) => state.auth);
+  
   const [data, setData] = useState({
     name: "",
     email: "",
@@ -44,7 +46,7 @@ function RegistrationPage() {
         throw new Error(result.message || "Registration failed");
       }
       
-      // Save user data to Redux store
+      // Save user data to Redux (will auto-persist to localStorage)
       dispatch(setCredentials({
         user: result.user,
         token: result.token
@@ -80,6 +82,7 @@ function RegistrationPage() {
               value={data.name}
               onChange={handleChange}
               required
+              disabled={loading}
             />
           </div>
           <div>
@@ -91,6 +94,7 @@ function RegistrationPage() {
               value={data.email}
               onChange={handleChange}
               required
+              disabled={loading}
             />
           </div>
           <div>
@@ -103,13 +107,15 @@ function RegistrationPage() {
               onChange={handleChange}
               required
               minLength={6}
+              disabled={loading}
             />
           </div>
           <button
             type="submit"
             className="btn btn-active btn-info text-white font-light w-full"
+            disabled={loading}
           >
-            Create My Account
+            {loading ? 'Creating Account...' : 'Create My Account'}
           </button>
         </form>
       </div>
@@ -130,6 +136,8 @@ function RegistrationPage() {
 // Login Component
 function LoginComponent() {
   const dispatch = useAppDispatch();
+  const { loading } = useAppSelector((state) => state.auth);
+  
   const [data, setData] = useState({
     email: "",
     password: ""
@@ -146,7 +154,7 @@ function LoginComponent() {
         headers: {
           "Content-Type": "application/json"
         },
-        credentials: 'include', // Important for cookies
+        credentials: 'include',
         body: JSON.stringify(data)
       });
 
@@ -161,7 +169,7 @@ function LoginComponent() {
         throw new Error(result.message || "Login failed");
       }
 
-      // Save user data to Redux store
+      // Save user data to Redux (will auto-persist to localStorage)
       dispatch(setCredentials({
         user: result.user,
         token: result.token
@@ -182,7 +190,7 @@ function LoginComponent() {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setData({
       ...data,
-      [e.target.name]: e.target.value  // FIXED: was e.target.type
+      [e.target.name]: e.target.value
     });
   };
 
@@ -193,30 +201,33 @@ function LoginComponent() {
         <div>
           <input 
             type="email" 
-            name="email"  // ADDED: name attribute
+            name="email"
             placeholder="Email" 
             className="input border border-gray-300 input-ghost bg-white w-full" 
             value={data.email} 
             onChange={handleChange} 
             required
+            disabled={loading}
           />
         </div>
         <div>
           <input 
             type="password" 
-            name="password"  // ADDED: name attribute
+            name="password"
             placeholder="Password" 
             className="input border border-gray-300 input-ghost bg-white w-full" 
             value={data.password} 
             onChange={handleChange} 
             required
+            disabled={loading}
           />
         </div>
         <button 
           type="submit"
           className="btn btn-active btn-info text-white font-light w-full"
+          disabled={loading}
         >
-          Login
+          {loading ? 'Logging in...' : 'Login'}
         </button>
       </form>
     </div>

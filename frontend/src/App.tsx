@@ -1,46 +1,41 @@
-import { Route, Routes } from 'react-router'
-import { useAppSelector, useAppDispatch } from './store/hooks';
+import { Route, Routes, Navigate } from 'react-router';
+import { useAppSelector } from './store/hooks';
 
-import HomePage from './pages/HomePage.tsx'
-import ProfilePage from './pages/ProfilePage.tsx'
-import RegistratonPage from './pages/RegistrationPage.tsx'
-import toast from 'react-hot-toast'
+import UserProfile from './components/UserProfile.tsx';
+import RegistrationPage from './pages/RegistrationPage.tsx';
+import AdminPanel from './pages/AdminPanel.tsx';
+import HomePage from './pages/HomePage.tsx';
+import CreateProduct from './components/CreateProducts.tsx';
 
 function App() {
   const { user, isAuthenticated } = useAppSelector((state) => state.auth);
-  const dispatch = useAppDispatch();
-
-  // function getData() {
-  //   fetch('http://localhost:4000/api/login', {
-  //     method: 'GET',
-  //     headers: {
-  //       'Content-Type': 'application/json',
-  //     },
-  //   })
-  //     .then((res) => res.json())
-  //     .then((data) => {
-  //       console.log(data)
-  //     })
-  //     .catch((err) => {
-  //       console.log(err)
-  //     })
-  // }
   return (
     <div>
-      {/* <button onClick={()=> toast.success("congo")} className='btn btn-primary'>Toast</button> */}
-      {isAuthenticated ? (
-        <p>Welcome {user?.username}!</p>
-      ) : (
-        <p>Please login</p>
-      )}
       <Routes>
-        {/* <Route path='/' element={<RegistratonPage />} />
-        <Route path='/profile' element={<ProfilePage />} />
-        <Route path='/products' element={<HomePage />} /> */}
+        {/* Public Route */}
+        <Route 
+          path='/' 
+          element={!isAuthenticated ? <RegistrationPage /> : <Navigate to="/products" />} 
+        />
+        
+        {/* Protected Routes */}
+        {isAuthenticated && user ? (
+          <>
+            <Route path='/profile' element={<UserProfile />} />
+            {/* <Route path='/product/:id' element={<CreateProduct />} /> */}
+            <Route path='/products' element={<HomePage />} />
+            <Route path='/admin' element={<AdminPanel />} />
+            
+            {/* Redirect any unknown routes to products */}
+            <Route path='*' element={<Navigate to="/products" />} />
+          </>
+        ) : (
+          // Redirect unauthenticated users to login
+          <Route path='*' element={<Navigate to="/" />} />
+        )}
       </Routes>
-
     </div>
-  )
+  );
 }
 
 export default App;

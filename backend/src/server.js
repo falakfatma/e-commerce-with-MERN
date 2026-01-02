@@ -1,10 +1,10 @@
-const express = require('express');
-const bcrypt = require('bcrypt');
-const app = express();
-const jwt = require('jsonwebtoken');
-const userModule = require('./db/user');
-const cookieParser = require('cookie-parser');
-const cors = require('cors'); // Add this if not already installed
+import express from 'express';
+import bcrypt from 'bcrypt';
+import jwt from 'jsonwebtoken';
+import userModule from './db/user.js';
+import cookieParser from 'cookie-parser';
+import cors from 'cors';
+
 
 // Middleware
 app.use(cors({
@@ -132,6 +132,16 @@ app.post('/api/register', async (req, res) => {
     console.error('Registration error:', error);
     return res.status(500).json({ message: 'Server error during registration' });
   }
+});
+// app.get('/products', (req, res) => {
+//   res.json({ products: ['Product1', 'Product2', 'Product3'] });
+// });
+app.post('/product/:id', (req, res) => {
+  const newProduct = req.body;
+  console.log('Creating product:', newProduct);
+  // Product.create(newProduct);
+  // Here you would normally save the product to the database
+  res.status(201).json({ message: 'Product created', product: newProduct });
 });
 
 // Error handling middleware
